@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Research, art masters, atmosphere & the north star — LOCAL ONLY, never published.
+# (Runtime sprites the game actually loads live in client/public/sprites and ARE committed.)
+assets/
+
+# Art-handoff working queue + source captures — LOCAL ONLY.
+requests/
+
+# Internal / local-only notes — never publish.
+*.local.md
+
+# Design-research record — LOCAL ONLY, never published.
+docs/research/
+
+# Designer-agent local notes — never publish.
+/memory.md
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Server-side SQLite world data (backups belong off-repo)
+server/data/
+
+# curated art masters mirror (local, mirrors client/public — see docs/ARCHITECTURE/folder-structure.md)
+/masters/
+.agents/
+.claude/skills/
+skills-lock.json
+
+# Pre-publish checklist — local only, never in the public snapshot
+PUBLISH.md

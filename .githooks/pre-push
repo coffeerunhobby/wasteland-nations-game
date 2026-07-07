@@ -1,0 +1,26 @@
+#!/usr/bin/env sh
+# Stopgap for `main` protection (ADR-0005): refuse DIRECT pushes to the release branch while real
+# branch protection is Pro-gated on the private repo. `main` is PR-only; land changes via a PR from
+# `dev`. This is client-side and bypassable — a guard against accidents, not enforced security.
+#
+# Enable in a fresh clone:  git config core.hooksPath .githooks
+# Intentional release push:  WN_ALLOW_MAIN_PUSH=1 git push origin main
+
+protected="refs/heads/main"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "$protected" ]; then
+    if [ "${WN_ALLOW_MAIN_PUSH:-}" = "1" ]; then
+      echo "pre-push: WN_ALLOW_MAIN_PUSH=1 set → allowing push to main."
+    else
+      echo ""
+      echo "  ✗ pre-push BLOCKED — direct push to 'main' is not allowed."
+      echo "    main is release-only. Open a PR from dev, or for an intentional release run:"
+      echo "        WN_ALLOW_MAIN_PUSH=1 git push origin main"
+      echo ""
+      exit 1
+    fi
+  fi
+done
+
+exit 0

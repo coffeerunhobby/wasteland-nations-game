@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" font-family="Segoe UI, Arial, sans-serif">
+<rect width="960" height="560" fill="#ffffff"/>
+<text x="480.0" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#222">Unit tier scaling — verified T1 &amp; T8 anchors, geometric fit (log scale)</text>
+<text x="480.0" y="48" text-anchor="middle" font-size="11" fill="#666">solid = health · dashed = damage · dots = verified sheets · stars = mid-line cross-checks at their hp-implied tier</text>
+<line x1="70" y1="452.5" x2="610" y2="452.5" stroke="#e3e3e3"/>
+<text x="62" y="456.5" text-anchor="end" font-size="11" fill="#555">5</text>
+<line x1="70" y1="398.0" x2="610" y2="398.0" stroke="#e3e3e3"/>
+<text x="62" y="402.0" text-anchor="end" font-size="11" fill="#555">10</text>
+<line x1="70" y1="343.5" x2="610" y2="343.5" stroke="#e3e3e3"/>
+<text x="62" y="347.5" text-anchor="end" font-size="11" fill="#555">20</text>
+<line x1="70" y1="271.5" x2="610" y2="271.5" stroke="#e3e3e3"/>
+<text x="62" y="275.5" text-anchor="end" font-size="11" fill="#555">50</text>
+<line x1="70" y1="217.0" x2="610" y2="217.0" stroke="#e3e3e3"/>
+<text x="62" y="221.0" text-anchor="end" font-size="11" fill="#555">100</text>
+<line x1="70" y1="162.5" x2="610" y2="162.5" stroke="#e3e3e3"/>
+<text x="62" y="166.5" text-anchor="end" font-size="11" fill="#555">200</text>
+<line x1="70" y1="90.4" x2="610" y2="90.4" stroke="#e3e3e3"/>
+<text x="62" y="94.4" text-anchor="end" font-size="11" fill="#555">500</text>
+<line x1="70.0" y1="64" x2="70.0" y2="470" stroke="#f0f0f0"/>
+<text x="70.0" y="488" text-anchor="middle" font-size="12" fill="#333">T1</text>
+<line x1="147.1" y1="64" x2="147.1" y2="470" stroke="#f0f0f0"/>
+<text x="147.1" y="488" text-anchor="middle" font-size="12" fill="#333">T2</text>
+<line x1="224.3" y1="64" x2="224.3" y2="470" stroke="#f0f0f0"/>
+<text x="224.3" y="488" text-anchor="middle" font-size="12" fill="#333">T3</text>
+<line x1="301.4" y1="64" x2="301.4" y2="470" stroke="#f0f0f0"/>
+<text x="301.4" y="488" text-anchor="middle" font-size="12" fill="#333">T4</text>
+<line x1="378.6" y1="64" x2="378.6" y2="470" stroke="#f0f0f0"/>
+<text x="378.6" y="488" text-anchor="middle" font-size="12" fill="#333">T5</text>
+<line x1="455.7" y1="64" x2="455.7" y2="470" stroke="#f0f0f0"/>
+<text x="455.7" y="488" text-anchor="middle" font-size="12" fill="#333">T6</text>
+<line x1="532.9" y1="64" x2="532.9" y2="470" stroke="#f0f0f0"/>
+<text x="532.9" y="488" text-anchor="middle" font-size="12" fill="#333">T7</text>
+<line x1="610.0" y1="64" x2="610.0" y2="470" stroke="#f0f0f0"/>
+<text x="610.0" y="488" text-anchor="middle" font-size="12" fill="#333">T8</text>
+<rect x="70" y="64" width="540" height="406" fill="none" stroke="#999"/>
+<polyline points="70.0,317.0 147.1,290.8 224.3,264.5 301.4,238.3 378.6,212.0 455.7,185.8 532.9,159.5 610.0,133.3" fill="none" stroke="#3b82c4" stroke-width="2.2"/>
+<polyline points="70.0,438.1 147.1,411.9 224.3,385.7 301.4,359.4 378.6,333.2 455.7,307.0 532.9,280.8 610.0,254.5" fill="none" stroke="#3b82c4" stroke-width="2.2" stroke-dasharray="6 5"/>
+<polyline points="70.0,285.2 147.1,256.5 224.3,227.8 301.4,199.1 378.6,170.4 455.7,141.8 532.9,113.1 610.0,84.4" fill="none" stroke="#c44b3b" stroke-width="2.2"/>
+<polyline points="70.0,406.3 147.1,384.8 224.3,363.3 301.4,341.8 378.6,320.3 455.7,298.8 532.9,277.3 610.0,255.8" fill="none" stroke="#c44b3b" stroke-width="2.2" stroke-dasharray="6 5"/>
+<polyline points="70.0,264.0 147.1,243.5 224.3,223.0 301.4,202.6 378.6,182.1 455.7,161.7 532.9,141.2 610.0,120.8" fill="none" stroke="#3f9c4e" stroke-width="2.2"/>
+<polyline points="70.0,336.0 147.1,316.9 224.3,297.9 301.4,278.8 378.6,259.8 455.7,240.7 532.9,221.7 610.0,202.6" fill="none" stroke="#3f9c4e" stroke-width="2.2" stroke-dasharray="6 5"/>
+<circle cx="70.0" cy="317.0" r="4.4" fill="#3b82c4" stroke="#fff" stroke-width="1.2"/>
+<circle cx="610.0" cy="133.3" r="4.4" fill="#3b82c4" stroke="#fff" stroke-width="1.2"/>
+<circle cx="70.0" cy="438.1" r="4.4" fill="#3b82c4" stroke="#fff" stroke-width="1.2"/>
+<circle cx="610.0" cy="254.5" r="4.4" fill="#3b82c4" stroke="#fff" stroke-width="1.2"/>
+<circle cx="70.0" cy="285.2" r="4.4" fill="#c44b3b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="610.0" cy="84.4" r="4.4" fill="#c44b3b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="70.0" cy="406.3" r="4.4" fill="#c44b3b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="610.0" cy="255.8" r="4.4" fill="#c44b3b" stroke="#fff" stroke-width="1.2"/>
+<circle cx="70.0" cy="264.0" r="4.4" fill="#3f9c4e" stroke="#fff" stroke-width="1.2"/>
+<circle cx="610.0" cy="120.8" r="4.4" fill="#3f9c4e" stroke="#fff" stroke-width="1.2"/>
+<circle cx="70.0" cy="336.0" r="4.4" fill="#3f9c4e" stroke="#fff" stroke-width="1.2"/>
+<circle cx="610.0" cy="202.6" r="4.4" fill="#3f9c4e" stroke="#fff" stroke-width="1.2"/>
+<path d="M 441.8 184.5 l 1.8 4 4.2 .4 -3.2 2.9 1 4.2 -3.8 -2.3 -3.8 2.3 1 -4.2 -3.2 -2.9 4.2 -.4 z" fill="#8a5fbf"/>
+<path d="M 199.0 223.7 l 1.8 4 4.2 .4 -3.2 2.9 1 4.2 -3.8 -2.3 -3.8 2.3 1 -4.2 -3.2 -2.9 4.2 -.4 z" fill="#8a5fbf"/>
+<text x="618.0" y="137.3" text-anchor="start" font-size="11" font-weight="600" fill="#3b82c4">Ghost hp 290</text>
+<text x="618.0" y="258.5" text-anchor="start" font-size="11" font-weight="600" fill="#3b82c4">dmg 62</text>
+<text x="66.0" y="313.0" text-anchor="end" font-size="11" font-weight="600" fill="#3b82c4">Scout</text>
+<text x="618.0" y="88.4" text-anchor="start" font-size="11" font-weight="600" fill="#c44b3b">Destroyer hp 540</text>
+<text x="618.0" y="259.8" text-anchor="start" font-size="11" font-weight="600" fill="#c44b3b">dmg 61</text>
+<text x="66.0" y="281.2" text-anchor="end" font-size="11" font-weight="600" fill="#c44b3b">Clubber</text>
+<text x="618.0" y="124.8" text-anchor="start" font-size="11" font-weight="600" fill="#3f9c4e">Sharpshooter hp 340</text>
+<text x="618.0" y="206.6" text-anchor="start" font-size="11" font-weight="600" fill="#3f9c4e">dmg 120</text>
+<text x="66.0" y="260.0" text-anchor="end" font-size="11" font-weight="600" fill="#3f9c4e">Spearman</text>
+<text x="448.8" y="187.5" text-anchor="start" font-size="11" font-weight="600" fill="#8a5fbf">Knife Fighter (fits T5.8)</text>
+<text x="206.0" y="226.7" text-anchor="start" font-size="11" font-weight="600" fill="#8a5fbf">Longbowman (fits T2.7)</text>
+<text x="780" y="72" font-size="13" font-weight="700" fill="#222">Per-tier growth ×g</text>
+<text x="780" y="94" font-size="11.5" font-weight="600" fill="#3b82c4">scout line</text>
+<text x="780" y="109" font-size="11.5" fill="#444">hp ×1.40 · dmg ×1.40 · cost ×1.35</text>
+<text x="780" y="124" font-size="11.5" fill="#444">armor@T8 = 7% of hp</text>
+<text x="780" y="146" font-size="11.5" font-weight="600" fill="#c44b3b">brawler line</text>
+<text x="780" y="161" font-size="11.5" fill="#444">hp ×1.44 · dmg ×1.31 · cost ×1.35</text>
+<text x="780" y="176" font-size="11.5" fill="#444">armor@T8 = 10% of hp</text>
+<text x="780" y="198" font-size="11.5" font-weight="600" fill="#3f9c4e">ranged line</text>
+<text x="780" y="213" font-size="11.5" fill="#444">hp ×1.30 · dmg ×1.27</text>
+<text x="780" y="228" font-size="11.5" fill="#444">armor@T8 = 4% of hp</text>
+<text x="780" y="254" font-size="12" font-weight="700" fill="#222">Rounded model ✨</text>
+<text x="780" y="272" font-size="11.5" fill="#333">health ×1.40 / tier</text>
+<text x="780" y="287" font-size="11.5" fill="#333">damage ×1.33 / tier</text>
+<text x="780" y="302" font-size="11.5" fill="#333">cost ×1.35 / tier (10 → 80)</text>
+<text x="780" y="317" font-size="11.5" fill="#333">speed · range · RoF frozen</text>
+<text x="780" y="332" font-size="11.5" fill="#333">armor ≈ share × health (≥T4)</text>
+</svg>

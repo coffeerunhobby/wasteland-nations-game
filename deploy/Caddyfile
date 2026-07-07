@@ -1,0 +1,26 @@
+# Front door for the WN dev environment, served behind the existing Cloudflare Tunnel.
+# The tunnel terminates TLS at Cloudflare's edge and forwards plain HTTP to this
+# container, so Caddy listens on :80 and does NOT provision its own certificate.
+:80 {
+	encode gzip zstd
+
+	# Dev environment: always revalidate so a redeploy shows immediately (stable-named assets like
+	# /sprites/*.png change in place). Pair with a Cloudflare "Bypass cache" rule on this hostname.
+	header Cache-Control "no-cache"
+
+	# handle blocks are mutually exclusive — /api must NOT fall through to the SPA's try_files
+	# (a bare matcher + reverse_proxy loses to try_files' rewrite in Caddy's directive order:
+	# /api/health became /index.html before the proxy ever matched).
+
+	# --- Phase 1: API to the Fastify server (world bases + player saves) ---
+	handle /api/* {
+		reverse_proxy wn-server:3000
+	}
+
+	# --- Static client: the Vite build, with SPA fallback to index.html ---
+	handle {
+		root * /srv/www
+		try_files {path} /index.html
+		file_server
+	}
+}

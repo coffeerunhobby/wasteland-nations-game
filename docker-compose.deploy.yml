@@ -1,0 +1,93 @@
+# Deploy stack for the WN dev environment on the dev host → https://example.com
+#
+# Fronted by the host's EXISTING Cloudflare Tunnel (the `cloudflared-tunnel`
+# container on the `cloudflare_default` network). wn-web joins that network so
+# the tunnel can reach it by name — so this stack opens NO host ports and needs
+# NO nginx changes. It cannot collide with dockhand (:3000), the apt-mirror, etc.
+#
+# Deploy:  docker compose -f docker-compose.deploy.yml up -d --build
+# In Cloudflare Zero Trust → Tunnels → (your tunnel) → Public Hostnames, add:
+#   example.com  →  Service: http://wn-web:80
+#
+# Phases:
+#   0 — wn-web only: static Vite build.
+#   1 — add wn-server (Fastify).
+#   2 (NOW) — Postgres for persistence (accounts + saves + world bases, ADR-0004).
+#             Postgres is internal-only (no host port; reachable only on wn_internal).
+#             One-time save cutover from the old SQLite: see server/scripts/migrate-sqlite-to-pg.mjs.
+#
+# The Postgres password is dev-only and never leaves the private wn_internal network;
+# override it (and it flows into DATABASE_URL too) with:  WN_PG_PASSWORD=… docker compose …
+services:
+  postgres:
+    # Bitnami Secure Images: hardened, CVE-scrubbed, non-root (uid 1001). No bespoke Dockerfile.
+    image: bitnamisecure/postgresql:latest
+    container_name: wn-postgres
+    restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    environment:
+      POSTGRESQL_USERNAME: wn                                  # owns the wn database (our schema)
+      POSTGRESQL_PASSWORD: ${WN_PG_PASSWORD:-change-me}
+      POSTGRESQL_DATABASE: wn
+    volumes:
+      - wn-pgdata:/bitnami/postgresql   # Bitnami persistence path (NOT /var/lib/postgresql/data)
+    networks:
+      - wn            # internal only — never exposed to the host or the tunnel
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wn -d wn"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  wn-server:
+    build:
+      context: .
+      dockerfile: deploy/server.Dockerfile
+    image: wn-server:dev
+    container_name: wn-server
+    restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    environment:
+      NODE_ENV: production   # Secure session cookies (the public URL is HTTPS via the tunnel)
+      DATABASE_URL: postgres://wn:${WN_PG_PASSWORD:-change-me}@postgres:5432/wn
+    volumes:
+      # Legacy SQLite lives here from the pre-accounts deploy. The new server IGNORES it (Postgres is
+      # the store now); it stays mounted only as the read-only source for the one-time migration.
+      - wn-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - wn              # internal only; wn-web's Caddy proxies /api/* to it
+
+  wn-web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    image: wn-web:dev
+    container_name: wn-web
+    restart: unless-stopped
+    labels:
+      # keep Watchtower from auto-updating this app image
+      com.centurylinklabs.watchtower.enable: "false"
+    networks:
+      - cloudflare   # reachable by the existing tunnel as http://wn-web:80
+      - wn           # private net for the server/db tiers
+    depends_on:
+      - wn-server
+
+volumes:
+  wn-data:
+    name: wn_data     # legacy SQLite (migration source); kept, not deleted
+  wn-pgdata:
+    name: wn_pgdata_bn   # Bitnami cluster (fresh; non-root uid 1001 layout — the old official-format
+                         # wn_pgdata volume is abandoned, re-seed from SQLite via the migration script)
+
+networks:
+  cloudflare:
+    name: cloudflare_default
+    external: true   # created by the existing cloudflared stack — do not manage here
+  wn:
+    name: wn_internal

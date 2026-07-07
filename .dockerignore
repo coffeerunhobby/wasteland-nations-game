@@ -1,0 +1,28 @@
+# Dependencies & build output (installed/built inside the image)
+**/node_modules
+**/dist
+**/build
+**/.turbo
+**/*.tsbuildinfo
+
+# VCS / editors
+.git
+.gitignore
+.vscode
+.idea
+
+# Docs, research media, art handoff — not needed in app images
+docs
+requests
+assets/screenshots
+assets/video
+assets/reviews
+assets/art-reference
+**/*.md
+
+# Local env & logs
+.env
+.env.*
+!.env.example
+**/*.log
+npm-debug.log*

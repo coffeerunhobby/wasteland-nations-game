@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+  <defs>
+    <radialGradient id="globe" cx="38%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#d7ddd5"/>
+      <stop offset="55%" stop-color="#788278"/>
+      <stop offset="100%" stop-color="#1d241f"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b211d"/>
+      <stop offset="100%" stop-color="#0b0f0d"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <clipPath id="sphereClip">
+      <circle cx="380" cy="380" r="300"/>
+    </clipPath>
+    <style>
+      .bg { fill: #0a0d0b; }
+      .grid { fill: none; stroke: #202a25; stroke-width: 2; opacity: 0.82; }
+      .gridFar { fill: none; stroke: #101613; stroke-width: 1.3; opacity: 0.45; }
+      .land { fill: #555f55; opacity: 0.78; }
+      .dead { fill: #252c28; opacity: 0.7; }
+      .parent { fill: #b8a24b; stroke: #f0d66b; stroke-width: 5; opacity: 0.95; }
+      .child0 { fill: #d5c167; stroke: #fff0a3; stroke-width: 3; }
+      .child { fill: #7d887c; stroke: #d9dfd4; stroke-width: 2; }
+      .pent { fill: #85312f; stroke: #e08b76; stroke-width: 2; }
+      .text { font-family: Segoe UI, Arial, sans-serif; fill: #e7ebe2; font-size: 24px; }
+      .small { font-family: Segoe UI, Arial, sans-serif; fill: #c7cec4; font-size: 18px; }
+      .tiny { font-family: Segoe UI, Arial, sans-serif; fill: #101410; font-size: 15px; font-weight: 700; }
+      .labelDark { font-family: Segoe UI, Arial, sans-serif; fill: #0c100d; font-size: 18px; font-weight: 700; }
+      .muted { fill: #929b90; }
+      .line { stroke: #899186; stroke-width: 2; fill: none; stroke-dasharray: 5 7; }
+      .box { fill: url(#panel); stroke: #343d36; stroke-width: 2; rx: 12; }
+      .chip { fill: #222a25; stroke: #596258; stroke-width: 1.5; rx: 8; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1200" height="760"/>
+
+  <g filter="url(#shadow)">
+    <circle cx="380" cy="380" r="300" fill="url(#globe)"/>
+    <g clip-path="url(#sphereClip)">
+      <path class="land" d="M160,230 C220,170 315,165 375,215 C440,270 415,350 475,410 C535,468 625,450 680,520 L680,690 L95,690 L95,260 C120,260 140,250 160,230 Z"/>
+      <path class="dead" d="M305,95 C350,118 405,125 460,105 C525,83 585,115 630,165 C560,145 520,205 470,196 C398,185 360,148 305,95 Z"/>
+      <path class="dead" d="M95,505 C165,460 235,485 292,540 C337,584 407,592 455,660 L88,690 Z"/>
+
+      <g transform="translate(22,16)">
+        <path class="gridFar" d="M80 138 L140 104 L200 138 L200 206 L140 240 L80 206 Z"/>
+        <path class="gridFar" d="M200 138 L260 104 L320 138 L320 206 L260 240 L200 206 Z"/>
+        <path class="gridFar" d="M320 138 L380 104 L440 138 L440 206 L380 240 L320 206 Z"/>
+        <path class="gridFar" d="M440 138 L500 104 L560 138 L560 206 L500 240 L440 206 Z"/>
+        <path class="gridFar" d="M560 138 L620 104 L680 138 L680 206 L620 240 L560 206 Z"/>
+
+        <path class="grid" d="M20 240 L80 206 L140 240 L140 308 L80 342 L20 308 Z"/>
+        <path class="grid" d="M140 240 L200 206 L260 240 L260 308 L200 342 L140 308 Z"/>
+        <path class="grid" d="M260 240 L320 206 L380 240 L380 308 L320 342 L260 308 Z"/>
+        <path class="grid" d="M380 240 L440 206 L500 240 L500 308 L440 342 L380 308 Z"/>
+        <path class="grid" d="M500 240 L560 206 L620 240 L620 308 L560 342 L500 308 Z"/>
+        <path class="grid" d="M620 240 L680 206 L740 240 L740 308 L680 342 L620 308 Z"/>
+
+        <path class="grid" d="M80 342 L140 308 L200 342 L200 410 L140 444 L80 410 Z"/>
+        <path class="grid" d="M200 342 L260 308 L320 342 L320 410 L260 444 L200 410 Z"/>
+        <path class="parent" d="M320 342 L380 308 L440 342 L440 410 L380 444 L320 410 Z"/>
+        <path class="grid" d="M440 342 L500 308 L560 342 L560 410 L500 444 L440 410 Z"/>
+        <path class="grid" d="M560 342 L620 308 L680 342 L680 410 L620 444 L560 410 Z"/>
+
+        <path class="grid" d="M20 444 L80 410 L140 444 L140 512 L80 546 L20 512 Z"/>
+        <path class="grid" d="M140 444 L200 410 L260 444 L260 512 L200 546 L140 512 Z"/>
+        <path class="grid" d="M260 444 L320 410 L380 444 L380 512 L320 546 L260 512 Z"/>
+        <path class="grid" d="M380 444 L440 410 L500 444 L500 512 L440 546 L380 512 Z"/>
+        <path class="grid" d="M500 444 L560 410 L620 444 L620 512 L560 546 L500 512 Z"/>
+        <path class="grid" d="M620 444 L680 410 L740 444 L740 512 L680 546 L620 512 Z"/>
+
+        <path class="gridFar" d="M80 546 L140 512 L200 546 L200 614 L140 648 L80 614 Z"/>
+        <path class="gridFar" d="M200 546 L260 512 L320 546 L320 614 L260 648 L200 614 Z"/>
+        <path class="gridFar" d="M320 546 L380 512 L440 546 L440 614 L380 648 L320 614 Z"/>
+        <path class="gridFar" d="M440 546 L500 512 L560 546 L560 614 L500 648 L440 614 Z"/>
+      </g>
+
+      <circle class="pent" cx="206" cy="214" r="12"/>
+      <circle class="pent" cx="568" cy="542" r="12"/>
+    </g>
+    <circle cx="380" cy="380" r="300" fill="none" stroke="#111813" stroke-width="5"/>
+    <circle cx="272" cy="224" r="138" fill="none" stroke="#f3f0c0" stroke-width="2" opacity="0.22"/>
+  </g>
+
+  <path class="line" d="M420 374 C500 350 560 292 625 252"/>
+  <text class="text" x="76" y="52">Geodesic Hex Indexing</text>
+  <text class="small" x="77" y="82">Mostly hexes on a sphere, with 12 pentagons hidden as special cells.</text>
+  <text class="small" x="515" y="352">Parent cell A</text>
+
+  <g transform="translate(705,68)">
+    <rect class="box" width="430" height="314" rx="14"/>
+    <text class="text" x="28" y="45">One cell refines into 7</text>
+    <text class="small muted" x="28" y="75">The player keeps the same place conceptually.</text>
+
+    <g transform="translate(154,108)">
+      <path class="child" d="M70 0 L130 34 L130 102 L70 136 L10 102 L10 34 Z"/>
+      <path class="child" d="M10 102 L70 136 L70 204 L10 238 L-50 204 L-50 136 Z"/>
+      <path class="child" d="M130 102 L190 136 L190 204 L130 238 L70 204 L70 136 Z"/>
+      <path class="child" d="M70 204 L130 238 L130 306 L70 340 L10 306 L10 238 Z"/>
+      <path class="child" d="M-50 204 L10 238 L10 306 L-50 340 L-110 306 L-110 238 Z"/>
+      <path class="child" d="M190 204 L250 238 L250 306 L190 340 L130 306 L130 238 Z"/>
+      <path class="child0" d="M70 136 L130 170 L130 238 L70 272 L10 238 L10 170 Z"/>
+
+      <text class="labelDark" x="61" y="71">A/1</text>
+      <text class="labelDark" x="-3" y="176">A/2</text>
+      <text class="labelDark" x="116" y="176">A/3</text>
+      <text class="labelDark" x="61" y="247">A/0</text>
+      <text class="labelDark" x="61" y="305">A/4</text>
+      <text class="labelDark" x="-61" y="305">A/5</text>
+      <text class="labelDark" x="178" y="305">A/6</text>
+    </g>
+  </g>
+
+  <g transform="translate(705,430)">
+    <rect class="box" width="430" height="250" rx="14"/>
+    <text class="text" x="28" y="45">Stable address</text>
+    <rect class="chip" x="28" y="76" width="372" height="42" rx="8"/>
+    <text class="small" x="48" y="103">Level 0: planet cell A</text>
+    <rect class="chip" x="28" y="130" width="372" height="42" rx="8"/>
+    <text class="small" x="48" y="157">Level 1: A/0 to A/6</text>
+    <rect class="chip" x="28" y="184" width="372" height="42" rx="8"/>
+    <text class="small" x="48" y="211">Level 2: A/0/0 to A/0/6</text>
+  </g>
+
+  <g transform="translate(80,660)">
+    <text class="small" x="0" y="0">Expansion trick: old cell A becomes seven child cells, but player/NPC positions are remapped by stable address.</text>
+    <text class="small muted" x="0" y="31">To the player it feels like better radio survey detail, not a resized world.</text>
+  </g>
+</svg>

@@ -1,0 +1,46 @@
+# Local development DATASTORES — Postgres + Valkey.
+#   docker compose up -d     → start them
+#   docker compose down      → stop them
+#
+# The live app is deployed via docker-compose.deploy.yml (SQLite + Caddy). These are the ADR-0001
+# TARGET stores for when the server moves off SQLite; they are not wired to the app yet (the app
+# tiers build from deploy/*.Dockerfile — the single home for deployment images).
+#
+# Copy .env.example to .env first.
+
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wn_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-wasteland_nations}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wn} -d ${POSTGRES_DB:-wasteland_nations}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Valkey — the open-source (BSD) Redis fork; cache / sessions / BullMQ backend per ADR-0001.
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes"]
+    ports:
+      - "${VALKEY_PORT:-6379}:6379"
+    volumes:
+      - valkeydata:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  valkeydata:

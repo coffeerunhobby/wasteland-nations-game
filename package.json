@@ -1,0 +1,19 @@
+{
+  "name": "wasteland-nations",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "description": "Wasteland Nations — post-apocalyptic isometric base-builder (monorepo root)",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @wn/client dev",
+    "dev:server": "pnpm --filter @wn/server dev",
+    "services:up": "docker compose up -d db valkey",
+    "services:down": "docker compose down",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test"
+  }
+}

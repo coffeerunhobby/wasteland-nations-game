@@ -1,0 +1,1746 @@
+:root {
+  color-scheme: dark;
+  /* per-resource accent tones — shared by the +N gain cues and the resource rail so they stay in sync */
+  --tone-biological: #bfe6a8; /* salvage green */
+  --tone-mineral: #8ec5ec; /* mineral blue */
+  --tone-mechanical: #e6a55c; /* scrap amber-orange */
+}
+* {
+  box-sizing: border-box;
+}
+/* HOUSE RULE (owner, 2026-07-03): NO bold anywhere — regular (400) everywhere, re-added one by one
+   on request. The single exception lives on .qd-name (the NPC's name in the advisor bubble). */
+b, strong { font-weight: 400; }
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+}
+body {
+  background: #151715;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+canvas {
+  display: block;
+}
+/* --- top HUD: art-framed steel plates (player panel left, resources right) --- */
+.hud-panel {
+  position: fixed;
+  top: 8px;
+  height: 88px;
+  z-index: 10; /* above world-anchored overlays (collect tags z4) so the HUD always covers them */
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: #efe9d8;
+  user-select: none;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.hud-panel > * {
+  position: absolute;
+}
+.hud-left {
+  left: 10px;
+  width: 337px;
+}
+.hud-right {
+  right: 10px;
+  width: 264px; /* UPRIGHT 2-row plate (2026-07-07): housing/food/water + pop disc on top, defense/gold below */
+  height: auto;
+  aspect-ratio: 1448 / 906; /* the new master — box matches art so background-size:100% 100% doesn't distort */
+}
+
+/* player panel slots (percentages tuned to hud-left.png) */
+.hud-portrait {
+  left: 12.9%; /* cross C */
+  top: 43.5%; /* cross C (143px) + 1px down */
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #3a4a5a, #161a1f 70%);
+}
+.hud-level {
+  left: 64%; /* cross D — player level (medium circle) */
+  top: 46%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  font-weight: 400;
+  color: #f0d68a;
+  text-shadow: 0 1px 2px #000;
+}
+.hud-rep-level,
+.hud-rep-total {
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  font-weight: 400;
+  color: #d8b24a;
+  text-shadow: 0 1px 2px #000;
+}
+.hud-rep-level {
+  left: 22.8%; /* cross G — reputation level */
+  top: 73.9%;
+}
+.hud-rep-total {
+  left: 33.8%; /* cross F — total reputation points */
+  top: 70.3%;
+}
+.hud-name {
+  left: 42.3%; /* cross A */
+  top: 29.7%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #efe9d8;
+  text-shadow: 0 1px 2px #000;
+}
+.hud-xp {
+  left: 41.2%; /* cross E */
+  top: 51.5%; /* 1px lower */
+  transform: translate(-50%, -50%);
+  width: 34.2%; /* ~+14px length */
+  height: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.hud-xp-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: #7d4d1e;
+}
+.hud-xp-text {
+  position: relative;
+  font-size: 9px;
+  font-weight: 400;
+  color: #fff;
+  text-shadow: 0 1px 1px #000;
+}
+.hud-gold {
+  left: 82.2%; /* cross B */
+  top: 41.8%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #f0d68a;
+  text-shadow: 0 1px 2px #000;
+}
+.hud-gold-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+/* resource meters (percentages tuned to hud-right.png) */
+.hud-meter {
+  top: 28%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+.hud-meter-icon {
+  font-size: 11px;
+}
+img.hud-meter-icon {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+.hud-meter-val {
+  font-size: 11px;
+  font-weight: 400;
+  color: #efe9d8;
+}
+.hud-r1 { left: 11%; }
+.hud-r2 { left: 27%; }
+.hud-r3 { left: 41%; }
+.hud-r4 { left: 55%; }
+
+/* population system on the top-right bar — centres from the art (artX/727, artY/275) */
+.hud-popstat {
+  transform: translate(-50%, -50%);
+  pointer-events: auto; /* the panel is click-through (pointer-events:none); each readout opts back IN
+                           so its title tooltip fires on hover and the click doesn't fall through to
+                           the world (selecting rubble under the HUD) — owner, 2026-07-07 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  font-size: 14px;
+  font-weight: 400; /* numbers are ALWAYS regular weight unless asked (owner rule, 2026-07-03) */
+  color: #efe9d8;
+  text-shadow: 0 1px 2px #000;
+  font-variant-numeric: tabular-nums;
+}
+.hud-popstat-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  margin-bottom: 2px;
+}
+/* the population bottleneck: the lowest of Homes/Food/Water caps the colony — reads red */
+.hud-popstat.limit span { color: #ff7a66; } /* the red alone flags the bottleneck — weight stays regular */
+/* slot centres measured on the new 1448×906 plate. Top row: housing/food/water. Bottom row:
+   defense/gold. (owner, 2026-07-07) */
+.hud-housing { left: 15.1%; top: 26.6%; }
+.hud-food { left: 35.2%; top: 26.6%; }
+.hud-water { left: 54.8%; top: 26.6%; }
+.hud-defense { left: 47.9%; top: 70.3%; }
+.hud-goldstat { left: 70.4%; top: 70.3%; }
+.hud-pop {
+  left: 84.0%; /* the right disc */
+  top: 26.4%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto; /* hoverable for its tooltip; not click-through (see .hud-popstat) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+.hud-pop-icon {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+.hud-pop-val {
+  margin-top: 1px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #efe9d8;
+  font-variant-numeric: tabular-nums;
+}
+/* the little screw right of the population disc — toggles the admin tools */
+.hud-screw {
+  left: 86%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto; /* the panel is click-through; this hotspot isn't */
+}
+.hud-screw:hover {
+  background: rgba(216, 178, 74, 0.28);
+}
+
+/* --- economy resources: vertical rail, top-right, below the population bar --- */
+.hud-resources {
+  position: fixed;
+  top: 180px; /* below the taller 2-row right plate (2026-07-07) */
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  user-select: none;
+  z-index: 5;
+}
+.hud-res {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 100px;
+  padding: 4px 8px 5px;
+  background: rgba(20, 22, 20, 0.82);
+  border: 1px solid #3a3d35; /* no coloured left accent (owner, 2026-07-03) — the fill band carries the tone */
+  border-radius: 5px;
+}
+/* a FULL store: red value + red band — further gains of this resource are lost */
+.hud-res--full .hud-res-val { color: #ff7a66; } /* red flags FULL — weight stays regular */
+.hud-res--full .hud-res-fill { background: linear-gradient(#e0604a, #b03a2a) !important; }
+.hud-res-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hud-res-val {
+  color: #efe9d8;
+  font-weight: 400;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.hud-res-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.hud-res-band {
+  height: 5px;
+  background: #14110c;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.hud-res-fill {
+  height: 100%;
+  background: linear-gradient(#e6b84e, #c79433);
+  transition: width 0.2s ease;
+}
+/* --- bottom-right cluster: region map + inventory + research (art-framed) --- */
+.hud-br {
+  position: fixed;
+  right: 11px; /* visible steel edge lines up with the top-right plate (right:10px + its baked art inset) */
+  bottom: 10px; /* bottom edge aligned with the command panel (both bottom:10) */
+  width: 150px; /* UPRIGHT column (2026-07-07): narrow so it doesn't eat the width on mobile; height derives (25% up from 120 per owner) */
+  aspect-ratio: 703 / 1479; /* the upright master — a tall vertical stack, big map circle at the bottom */
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: bottom right;
+  z-index: 6;
+  user-select: none;
+  pointer-events: none; /* only the slot buttons are interactive */
+}
+.hud-br-slot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1; /* the upright master's slots are TRUE circles */
+  border-radius: 50%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+  transition: background 0.12s ease;
+}
+.hud-br-slot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.hud-br-slot:hover { background: radial-gradient(circle, rgba(216, 178, 74, 0.22), transparent 70%); }
+.hud-br-slot:active { transform: translate(-50%, -50%) scale(0.93); }
+/* --- battle hover target infobox: name · Tier · Dropped Parts (combat.md §7) --- */
+.target-info {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none; /* a tooltip — never steals the pointer from the field */
+  min-width: 120px;
+  max-width: 200px;
+  background: rgba(24, 26, 20, 0.94);
+  border: 1px solid #55503f;
+  border-radius: 5px;
+  padding: 0 0 7px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+.target-info-name {
+  background: linear-gradient(180deg, #3a382d, #262419);
+  border-bottom: 1px solid #55503f;
+  border-radius: 4px 4px 0 0;
+  padding: 3px 10px 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #e8e0c8;
+  text-align: center;
+}
+.target-info-tier { padding: 5px 10px 0; font-size: 11px; color: #b9b2a0; }
+.target-info-label { padding: 4px 10px 0; font-size: 11px; color: #d8b24a; font-weight: 400; }
+.target-info-parts { display: flex; gap: 6px; padding: 4px 10px 0; align-items: center; }
+.target-part { display: inline-flex; align-items: flex-end; gap: 2px; }
+.target-part img { width: 39px; height: 39px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); } /* +50% (owner, 2026-07-03) */
+.target-part em { font-style: normal; font-size: 10px; color: #e8e0c8; }
+
+/* --- inventory (backpack) window: part cards + wish-list strip (salvage.md §2b) --- */
+.inventory-panel {
+  width: 480px;
+  --wn-body: rgba(31, 31, 31, 0.94);
+  padding: 14px 18px 16px;
+}
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+.inv-card {
+  position: relative;
+  background: linear-gradient(180deg, #e8e4da, #cfc9bb);
+  border: 1px solid #55503f;
+  border-radius: 6px;
+  padding: 6px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.inv-card-name {
+  font-size: 11px;
+  font-weight: 400;
+  color: #2b2921;
+  text-align: center;
+  line-height: 1.1;
+}
+.inv-card-icon { width: 56px; height: 56px; object-fit: contain; }
+.inv-card-glyph { font-size: 40px; display: flex; align-items: center; justify-content: center; }
+.inv-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #c96a1e;
+  border: 1px solid #7a3c0c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.inv-empty { color: #b9b2a0; font-size: 13px; margin: 12px 4px 14px; }
+.inv-needed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 400;
+  color: #6e6a5c;
+  cursor: pointer;
+  user-select: none;
+}
+.inv-needed.on { color: #8a5a10; }
+.inv-needed input { accent-color: #c96a1e; margin: 0; cursor: pointer; }
+.inv-wishlist {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 10px;
+}
+.inv-wish-title { font-size: 12px; font-weight: 400; color: #d8b24a; letter-spacing: 0.06em; }
+.inv-wish-hint { font-size: 11px; color: #b9b2a0; }
+/* shared modal backdrop for overlay windows (Window overlay) */
+.wn-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.coming-soon {
+  width: 340px;
+  --wn-body: rgba(31, 31, 31, 0.94);
+  padding: 14px 18px 16px;
+  color: #c9cabc;
+}
+.coming-soon .cs-body { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #b8b2a4; }
+.coming-soon .cs-ok { margin-top: 14px; }
+/* --- admin Mark tool readout (copy-paste list of clicked cells) --- */
+.mark-panel {
+  position: fixed;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 196px;
+  z-index: 46; /* above the toolbar/world; it's an admin overlay */
+  background: rgba(20, 22, 20, 0.94);
+  border: 1px solid #3a3d35;
+  border-left: 3px solid #d8b24a;
+  border-radius: 5px;
+  padding: 8px 10px 10px;
+  color: #c9cabc;
+  font-size: 12px;
+  user-select: none;
+}
+.mark-panel .mark-head { display: flex; align-items: center; justify-content: space-between; font-weight: 400; color: #f0d68a; margin-bottom: 6px; }
+.mark-panel .mark-x { background: none; border: none; color: #b8b2a4; font-size: 14px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+.mark-panel .mark-x:hover { color: #fff; }
+.mark-panel .mark-list {
+  width: 100%; height: 120px; resize: vertical; box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.4); border: 1px solid #44483c; border-radius: 4px;
+  color: #cfe0b8; font-family: monospace; font-size: 12px; padding: 6px; margin-bottom: 8px;
+}
+.mark-panel .mark-actions { display: flex; gap: 6px; justify-content: center; }
+
+/* --- engine-general warning modal (WarnDialog: NEED MORE COLONISTS etc.) --- */
+.warn-dialog {
+  width: 380px;
+  --wn-body: rgba(31, 31, 31, 0.94);
+  padding: 16px 20px 18px;
+  color: #c9cabc;
+  text-align: center;
+}
+.warn-dialog .warn-msg { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #d6d0c4; }
+.warn-dialog .warn-required {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 16px 0; font-size: 14px; color: #9a9c8e;
+}
+.warn-dialog .warn-count {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; /* "236 / 200" on ONE line */
+  background: rgba(0, 0, 0, 0.35); border: 1px solid #44483c; border-radius: 5px;
+  padding: 5px 12px; font-weight: 400; color: #f0d68a; font-variant-numeric: tabular-nums;
+}
+.warn-dialog .warn-count img { width: 18px; height: 18px; object-fit: contain; }
+.warn-dialog .warn-count.short { color: #e0685a; } /* the resource(s) you're short on */
+/* upgrade price row on the info panel (reuses the Store's cost chips; sits above UPGRADE) */
+.infopanel .ip-upcost { margin: 8px 0 2px; color: #9fb06a; }
+/* unmet building gate under the price ("Requires: Town Center") — red like a short resource */
+.infopanel .ip-needs { font-size: 11px; color: #e0685a; text-align: center; margin: 2px 0; }
+/* producer panel (the mill): Time shares the tier row; the live
+   buffer readout sits under HARVEST */
+.infopanel .ip-tier-row { display: flex; justify-content: space-between; align-items: baseline; }
+.infopanel .ip-time { font-size: 12px; color: #cfc9b8; font-variant-numeric: tabular-nums; }
+.infopanel .ip-buffer {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  margin: 7px 0 2px; font-size: 13px; color: #cfe0b8; font-variant-numeric: tabular-nums;
+}
+.infopanel .ip-buffer img { width: 18px; height: 18px; }
+.warn-dialog .warn-tip { margin: 0 0 14px; font-size: 12px; line-height: 1.45; color: #8f9183; }
+.warn-dialog .warn-ok { margin-top: 2px; } /* standard .wn-button size (no width/height override) */
+
+/* --- "needs these parts to finish" completion panel (CompletionPanel — the gated build ✓) --- */
+.completion-dialog {
+  width: 380px;
+  --wn-body: rgba(31, 31, 31, 0.94);
+  padding: 16px 20px 18px;
+  color: #c9cabc;
+  text-align: center;
+}
+.completion-dialog .completion-msg { margin: 6px 0 12px; font-size: 14px; line-height: 1.5; color: #d6d0c4; }
+.completion-dialog .completion-parts { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.completion-dialog .completion-part {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(0, 0, 0, 0.35); border: 1px solid #44483c; border-radius: 6px;
+  padding: 7px 12px;
+}
+.completion-dialog .completion-part img { width: 34px; height: 34px; object-fit: contain; }
+.completion-dialog .completion-name { flex: 1; text-align: left; font-weight: 400; color: #e8e0cc; }
+.completion-dialog .completion-count { font-weight: 400; color: #9fe08a; font-variant-numeric: tabular-nums; }
+.completion-dialog .completion-short .completion-count { color: #ff7a5e; } /* short = the count reads red */
+.completion-dialog .completion-tip { margin: 0 0 14px; font-size: 12px; line-height: 1.45; color: #8f9183; }
+.completion-dialog .completion-finish { margin-top: 2px; }
+.completion-dialog .completion-finish:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+/* per-resource accent: the left-margin border + the fill band take the resource's tone */
+.hud-res--biological .hud-res-fill { background: linear-gradient(#bfe6a8, #7fb86a); }
+.hud-res--mineral .hud-res-fill { background: linear-gradient(#8ec5ec, #4f93cb); }
+.hud-res--mechanical .hud-res-fill { background: linear-gradient(#e6a55c, #b9743a); }
+/* --- quest tracker (top-left, under the HUD) --- */
+.questtracker {
+  position: fixed;
+  top: 106px;
+  left: 12px;
+  width: 210px;
+  background: rgba(20, 22, 20, 0.72);
+  border: 1px solid #3a3d35;
+  border-left: 3px solid #d8b24a;
+  border-radius: 4px;
+  padding: 8px 11px;
+  color: #c9cabc;
+  font-size: 12px;
+  user-select: none;
+}
+.questtracker .qt-label {
+  color: #9a9c8e;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.questtracker .qt-title {
+  color: #f0d68a;
+  font-size: 14px;
+  font-weight: 400;
+  margin: 1px 0 4px;
+}
+.questtracker .qt-obj {
+  color: #c9cabc;
+}
+.questtracker .qt-reward {
+  color: #9a9c8e;
+  margin-top: 5px;
+  font-size: 11px;
+}
+.questtracker .qt-journal {
+  margin-top: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #d8b24a;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+.questtracker .qt-journal:hover {
+  color: #f0d68a;
+}
+
+/* --- quest journal (book) --- */
+.journal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+.journal {
+  position: relative;
+  display: flex;
+  width: 640px;
+  max-width: 92vw;
+  height: 420px;
+  max-height: 86vh;
+  background: #2a2620;
+  border: 2px solid #6b5a3a;
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  color: #e7e2d6;
+  overflow: hidden;
+}
+.journal-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  color: #b8b2a4;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.journal-left {
+  width: 46%;
+  padding: 16px 16px 12px;
+  border-right: 1px solid #4a4334;
+  background: rgba(0, 0, 0, 0.18);
+  overflow-y: auto;
+}
+.journal-right {
+  flex: 1;
+  padding: 18px 18px;
+  overflow-y: auto;
+}
+.journal-h {
+  color: #9a9c8e;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.journal-chapter {
+  color: #f0d68a;
+  font-size: 17px;
+  font-weight: 400;
+  margin: 2px 0 8px;
+}
+.journal-bar {
+  height: 7px;
+  background: #14110c;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.journal-fill {
+  height: 100%;
+  background: #d8b24a;
+}
+.journal-pct {
+  color: #9a9c8e;
+  font-size: 11px;
+  margin: 3px 0 10px;
+}
+.journal-quests {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.journal .jq {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: default;
+}
+.journal .jq-icon {
+  width: 14px;
+  text-align: center;
+  flex: none;
+}
+.journal .jq-done {
+  color: #8fae72;
+}
+.journal .jq-active {
+  color: #f0d68a;
+  font-weight: 400;
+  cursor: pointer;
+}
+.journal .jq-locked {
+  color: #6f6a5d;
+}
+.journal .jq-done {
+  cursor: pointer;
+}
+.journal .jq-sel {
+  background: rgba(216, 178, 74, 0.14);
+}
+.journal-qtitle {
+  color: #f0d68a;
+  font-size: 18px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+.journal-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d2ccbf;
+}
+.journal-desc.journal-locked {
+  color: #8a8474;
+  font-style: italic;
+}
+.journal-reward-label {
+  margin-top: 16px;
+  color: #c06a3a;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.journal-reward {
+  color: #e7e2d6;
+  font-size: 14px;
+  margin-top: 3px;
+}
+
+/* --- advisor dialog (bottom-centre: speech bubble + portrait) --- */
+.questdialog {
+  position: fixed;
+  bottom: 0;
+  right: 6px; /* the bubble+NPC group hugs the right edge */
+  left: auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 6px; /* the bubble's right edge sits just left of the NPC */
+  z-index: 40; /* above the docked command panel (z 30) */
+  pointer-events: none;
+}
+/* cinematic dim while an advisor is on screen: darkens everything behind the bubble + NPC and
+   BLOCKS interaction (so you can't act on the well/build until you click OK). */
+.questdialog .qd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  pointer-events: auto;
+  z-index: 0; /* behind the bubble (z2) and NPC (z1), in front of everything outside the dialog */
+  animation: qd-fade-in 0.25s ease both;
+}
+@keyframes qd-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes qd-npc-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.questdialog .qd-portrait {
+  margin-bottom: -55px; /* crop at the ankles: feet just off the bottom of the screen (tune) */
+  z-index: 1; /* behind the bubble when they overlap on narrow screens */
+  height: 600px; /* 2× — a big advisor that towers over the panel */
+  animation: qd-npc-rise 400ms cubic-bezier(0.39, 0.575, 0.565, 1) both; /* slide up from the bottom on appear (ease-out sine) */
+  /* never taller than the window (above the 64px offset, plus headroom) so a short viewport
+     scales the advisor down instead of clipping head/feet. width:auto keeps the aspect. */
+  max-height: calc(100dvh - 96px);
+  width: auto;
+  /* guard: an NPC clip with a wide canvas must SCALE DOWN, never shove the bubble off-screen
+     (object-fit keeps the figure's aspect inside the cap; bottom-anchored so feet stay grounded) */
+  max-width: min(38vw, 420px);
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+}
+/* --- reusable 9-slice window: frame via border-image, body as a separate CSS cell ---
+   The frame PNG carries ONLY the steel border (transparent centre + chamfered corners). The body
+   is a CSS-coloured ::before inset just inside the gold trim, so it never reaches the chamfer
+   (corners stay transparent) and the colour/alpha is set per-window via --wn-body (no PNG re-bake). */
+.wn-window {
+  position: relative;
+  isolation: isolate; /* keep ::before's z-index local */
+  /* slim 9-slice frame: a 10px border rendered 1:1 (border-width = slice) → crisp, no blur.
+     window-frame-slim.png is 118×119 with a uniform 10px border + transparent centre. */
+  border: 10px solid transparent;
+  border-image: url('/ui/window-frame-slim.png') 10 stretch;
+  color: #fff; /* windowlets use white body text */
+}
+.wn-window::before {
+  content: '';
+  position: absolute;
+  /* fill the interior up to just under the gold inner trim; inset is from the PADDING box, hence
+     negative (the transparent centre starts ~2px past the content box at this border-width). */
+  inset: var(--wn-inset, -2px);
+  background: var(--wn-body, rgba(31, 31, 31, 0.9));
+  z-index: -1;
+}
+.wn-window-title {
+  margin: 0 0 6px; /* reset default h3 margins; consistent title spacing for every window */
+  font-size: 15px;
+  color: #f0d68a; /* the gold accent (matches the quest title) */
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+/* --- scavenge windowlet: anchored above a selected rubble piece --- */
+.scavenge-popup {
+  position: fixed;
+  --wn-body: rgba(31, 31, 31, 0.9); /* dark steel body */
+  transform: translate(-50%, -100%); /* sit above the tile */
+  z-index: 25; /* anchored window — above world overlays (collect tag z4), like the info panel */
+  margin-top: -18px;
+  width: 240px; /* match the info panel */
+  padding: 12px 16px 14px; /* same internal padding as the info panel */
+  font-size: 12px;
+  z-index: 25;
+  pointer-events: auto;
+  user-select: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+.scavenge-popup .wn-window-title {
+  font-size: 14px; /* match the dialog name size */
+}
+.scavenge-popup .sv-row {
+  color: #d8dccf;
+  margin-top: 4px; /* +2px line spacing, consistent with the dialog */
+}
+.scavenge-popup .sv-row b {
+  color: #fff;
+}
+.scavenge-popup .sv-go {
+  margin-top: 10px; /* default .wn-button size (112×38) — same as the dialog OK */
+}
+.scavenge-popup .sv-loot {
+  display: flex;
+  gap: 10px;
+  margin-top: 5px;
+  font-weight: 400;
+  color: #cfe0b8; /* the green salvage tint, matching the store cost row */
+  font-variant-numeric: tabular-nums;
+}
+.scavenge-popup .sv-loot span { display: inline-flex; align-items: center; gap: 2px; }
+.scavenge-popup .sv-loot img { width: 14px; height: 14px; }
+/* the pile's frozen PART find (salvage.md §2 scouting) — icons sit under the resource row */
+.scavenge-popup .sv-parts {
+  display: flex; gap: 6px; align-items: center; justify-content: center;
+  margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.scavenge-popup .sv-parts span { display: inline-flex; align-items: center; gap: 2px; }
+.scavenge-popup .sv-parts img { width: 33px; height: 33px; object-fit: contain; } /* +50% (owner, 2026-07-03) */
+.scavenge-popup .sv-parts b { font-size: 11px; color: #e8e0cc; }
+.scavenge-popup .sv-parts em { font-style: normal; font-size: 11px; font-weight: 400; color: #f0d68a; }
+.scavenge-popup .sv-locked { margin-top: 8px; font-size: 11px; color: #d0b04a; font-style: italic; }
+
+/* BG-style "resources gained" cue: icons + +N drift up and fade over the source (no bounce) */
+.gain-float {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  z-index: 4; /* world-anchored overlay — below the HUD chrome (matches the collect tag) */
+  pointer-events: none;
+  user-select: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  animation: gainRise 1.4s ease-out forwards;
+}
+.gain-float .gain-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 400;
+  font-size: 28px; /* 2× — bigger, more cinematic */
+  color: var(--tone-biological); /* soft green, matches the salvage tint + the biological rail accent */
+  font-variant-numeric: tabular-nums;
+}
+.gain-float .gain-row.gain-mineral { color: var(--tone-mineral); } /* blue, matches the mineral rail accent */
+.gain-float .gain-row.gain-mechanical { color: var(--tone-mechanical); } /* amber, matches the mechanical rail accent */
+.gain-float .gain-row.gain-gold { color: #f0d68a; }
+.gain-float .gain-row img { width: 32px; height: 32px; }
+@keyframes gainRise {
+  0% { opacity: 0; transform: translate(-50%, -100%) translateY(6px); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -100%) translateY(-42px); }
+}
+
+/* the blue "collect" tag hovering over a finished scaffold — click to finalize the job */
+.collect-btn {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  margin-top: -50px; /* float above the structure (clear of the progress-bar zone) */
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #cfe6ff;
+  background: radial-gradient(circle at 35% 30%, #56a8ea, #1f6fc0);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4; /* below all HUD chrome (min is the top HUD at z5) so menus cover the world-anchored tag */
+  pointer-events: auto;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  animation: collectPulse 1.1s ease-in-out infinite;
+}
+.collect-btn:hover { filter: brightness(1.12); }
+.collect-btn:active { filter: brightness(0.92); }
+@keyframes collectPulse {
+  0%, 100% { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(86, 168, 234, 0.55); }
+  50%      { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(86, 168, 234, 0); }
+}
+
+.questdialog .qd-bubble {
+  --wn-body: #f5f2ea; /* warm-white body */
+  pointer-events: auto;
+  margin-bottom: 180px; /* raised above the docked command panel (tune) */
+  z-index: 2; /* in front of the NPC where they overlap on narrow screens */
+  width: 460px; /* definite width so text fills it instead of squeezing into a narrow column (tune) */
+  max-width: 86vw;
+  padding: 10px 16px 14px; /* slim frame is thin → content needs its own breathing room */
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+.questdialog .qd-name {
+  color: #15120e; /* black (matches the body text) */
+  font-weight: 800; /* THE one sanctioned bold: the NPC's name in the speech bubble (owner, 2026-07-03) */
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+.questdialog .qd-text {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #15120e;
+}
+
+/* --- THE button system (owner, 2026-07-03): every dialog/panel action button is a .wn-button at
+   ONE canonical size — 94x32, 12px regular text. NO per-instance size or font overrides; extra
+   classes may only position (margins/centering). Skins: primary (blue, default) / .wn-secondary
+   (grey) / .wn-warning (red, destructive: RECYCLE, ATTACK!). All three arts share ~2.94:1. --- */
+.wn-button {
+  background: url('/ui/button-primary.png') center / 100% 100% no-repeat;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  /* match the art's ~2.94:1 aspect so the frame corners don't stretch */
+  width: 94px;
+  height: 32px;
+  flex: none; /* fixed size even inside flex rows */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.wn-button:hover {
+  filter: brightness(1.15);
+}
+.wn-button:active {
+  filter: brightness(0.92);
+}
+.wn-button.wn-secondary {
+  background-image: url('/ui/button-secondary.png');
+}
+.wn-button.wn-warning {
+  background-image: url('/ui/button-warning.png');
+}
+.wn-button:disabled {
+  color: #15120e; /* black text when disabled */
+  cursor: default;
+  filter: saturate(0.5) brightness(0.85);
+  text-shadow: none;
+}
+
+/* building caps row in the info panel (+housing/+food/+water) */
+.infopanel .ip-caps {
+  display: flex;
+  gap: 12px;
+  margin: 7px 0 9px;
+}
+.infopanel .ip-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #cfe0b8;
+  font-weight: 400;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.infopanel .ip-cap img {
+  width: 16px;
+  height: 16px;
+}
+/* recycle + repair share a row; each flexes to half so both fit even when disabled */
+.infopanel .ip-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.questdialog .qd-ok {
+  display: inline-flex; /* in-flow, inside the bubble below the text */
+  margin-top: 14px; /* space under the text */
+  /* left edge aligns with the text (content-box left), per request */
+}
+
+.toolbar {
+  position: fixed;
+  top: 10px;
+  z-index: 45; /* admin menu pinned to the top */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: rgba(20, 22, 20, 0.7);
+  border: 1px solid #3a3d35;
+  border-radius: 6px;
+  user-select: none;
+}
+.toolbar button {
+  background: #2a2c24;
+  color: #c9cabc;
+  border: 1px solid #44483c;
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.toolbar button:hover {
+  background: #353830;
+}
+.toolbar button.active {
+  background: #5e5128;
+  color: #f0d68a;
+  border-color: #d8b24a;
+}
+.toolbar button.del.active {
+  background: #5e2828;
+  color: #f0a08a;
+  border-color: #d06a6a;
+}
+.toolbar .sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: #44483c;
+}
+.infopanel {
+  position: fixed;
+  top: 48px;
+  right: 14px;
+  width: 240px; /* border-box incl. the 46px frame each side → ~148px content */
+  --wn-body: rgba(31, 31, 31, 0.9); /* dark steel body, same as the scavenge windowlet */
+  padding: 12px 16px 14px; /* thin frame → content needs its own breathing room */
+  color: #c9cabc;
+  font-size: 13px;
+  user-select: none;
+  z-index: 25;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+/* anchored above the selected building (left/top set inline = building's screen centre) */
+.infopanel--anchored {
+  top: auto;
+  right: auto;
+  transform: translate(-50%, calc(-100% - 96px)); /* lift clear of the tile/building art (raised a bit higher) */
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+.infopanel h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #f0d68a;
+}
+.infopanel .row {
+  margin: 3px 0;
+  color: #9a9c8e;
+}
+.infopanel .row b {
+  color: #c9cabc;
+}
+.infopanel .close {
+  position: absolute;
+  top: 12px; /* sit inside the gold trim, not on the frame */
+  right: 14px;
+  background: none;
+  border: none;
+  color: #b8b2a4;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 1;
+}
+.infopanel .hpbar {
+  margin: 4px 0 8px;
+  height: 7px;
+  background: #4a1d1d;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.infopanel .hpfill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.15s ease;
+}
+/* primary action (Restore at tier 0 / Upgrade otherwise) — standard button, centred */
+.infopanel .ip-primary {
+  display: flex;
+  margin: 10px auto 0;
+}
+
+/* --- Store (build menu): tabbed, responsive modal (works on mobile) --- */
+.store-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.store {
+  /* outer border = the 9-slice windowlet frame (.wn-window--slim, a thin 10px border). Header / tabs /
+     grid separators below are CSS, since the frame has no internal dividers. The slim frame frees ~36px
+     of interior each side vs the old chunky frame → more room for cards. */
+  width: min(760px, 94vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  color: #e7e2d6;
+  filter: drop-shadow(0 12px 40px rgba(0, 0, 0, 0.6));
+}
+.store .store-head { border-radius: 6px 6px 0 0; }
+.store-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid #3a3d35;
+}
+.store-res { display: flex; gap: 18px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.store-res span { display: inline-flex; align-items: center; gap: 4px; }
+.store-res img { width: 18px; height: 18px; }
+.store-close { background: none; border: none; padding: 0; cursor: pointer; line-height: 0; flex: none; }
+.store-close img { width: 30px; height: 30px; display: block; }
+.store-close:hover img { filter: brightness(1.18); }
+.store-close:active img { transform: scale(0.92); }
+/* shared round-red close, top-right of any panel (CloseButton.tsx) */
+.close-btn { position: absolute; top: 8px; right: 8px; z-index: 3; background: none; border: none; padding: 0; cursor: pointer; line-height: 0; }
+.close-btn img { width: 26px; height: 26px; display: block; }
+.close-btn:hover img { filter: brightness(1.18); }
+.close-btn:active img { transform: scale(0.92); }
+/* --- region map (opened from the globe): a pannable desert field --- */
+/* the big territory window rides the shared steel frame (Window → .wn-window + .wn-overlay) */
+.region-window {
+  width: 92vw;
+  height: 88vh;
+  max-width: 1100px;
+  --wn-body: rgba(24, 23, 19, 0.97);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 2px 2px; /* +10px header so the ✕ (26px at top 8) sits inside the bar */
+}
+.region-window .wn-window-title { text-align: left; font-weight: 400; padding-left: 10px; }
+.region-viewport {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  /* dark ground shows through the 2px hex seams → the board's hex outlines (owner reference).
+     Lives on the VIEWPORT so the sliding window can never expose a different colour at its edges. */
+  background: #4a3d28;
+}
+.region-viewport:active { cursor: grabbing; }
+.region-surface {
+  position: absolute;
+  inset: 0;
+  will-change: transform; /* slides with the pan (one fixed survey chart per session — RegionMap) */
+}
+/* the hex terrain field: each cell wears its biome tint + name (placeholder until tile art lands).
+   Sized 2px inside the lattice spacing so the dark surface reads as the hex border. */
+.region-hex {
+  position: absolute;
+  width: 168px; /* CELL_W 166 + 2px overlap: tiles meet with NO seam lines (and no antialiasing hairlines) */
+  height: 194px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  pointer-events: none; /* pan/click pass through to the surface + entity buttons */
+}
+/* biome TILES (owner-delivered satellite-style hex art, 334×384 → the 168×194 cell); the flat tint
+   underneath is just the loading fallback. Image alpha edges + the 2px cell overlap kill any seams. */
+.region-hex { background-size: 100% 100%; background-repeat: no-repeat; }
+.t-desert { background-color: #c4ab74; background-image: url('/sprites/hexes/hex-terrain-desert.png'); }
+.t-sand-dunes { background-color: #cdb37e; background-image: url('/sprites/hexes/hex-terrain-sand-dunes.png'); }
+.t-rock-desert { background-color: #a9946a; background-image: url('/sprites/hexes/hex-terrain-rock-desert.png'); }
+.t-arid-steppe { background-color: #b5a06c; background-image: url('/sprites/hexes/hex-terrain-arid-steppe.png'); }
+.t-wasteland { background-color: #a49265; background-image: url('/sprites/hexes/hex-terrain-wasteland.png'); }
+.t-scrubland { background-color: #b39a6e; background-image: url('/sprites/hexes/hex-terrain-scrubland.png'); }
+.t-hardpan { background-color: #c9b189; background-image: url('/sprites/hexes/hex-terrain-hardpan.png'); }
+.t-boulder-field { background-color: #a58c62; background-image: url('/sprites/hexes/hex-terrain-boulder-field.png'); }
+.t-craters { background-color: #96805a; background-image: url('/sprites/hexes/hex-terrain-craters.png'); }
+.t-salt-flats { background-color: #cfc8ae; background-image: url('/sprites/hexes/hex-terrain-salt-flats.png'); }
+.t-scorched-plains { background-color: #8d774e; background-image: url('/sprites/hexes/hex-terrain-scorched-plains.png'); }
+.t-ash-plains { background-color: #b1aca0; background-image: url('/sprites/hexes/hex-terrain-ash-plains.png'); }
+.t-badlands { background-color: #8a6f47; background-image: url('/sprites/hexes/hex-terrain-badlands.png'); }
+.t-toxic-bogs { background-color: #74875e; background-image: url('/sprites/hexes/hex-terrain-toxic-bogs.png'); }
+.t-destroyed-city { background-color: #898271; background-image: url('/sprites/hexes/hex-terrain-destroyed-city.png'); }
+.t-abandoned-town { background-color: #97896a; background-image: url('/sprites/hexes/hex-terrain-abandoned-town.png'); }
+/* recenter-on-base button (the Google-Maps "my location" affordance) — floats over the board,
+   bottom-right, only while the camera is away from home. */
+.region-recenter {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid #55503f;
+  background: radial-gradient(circle at 35% 30%, #4a4c42, #2a2c24);
+  color: #f0d68a;
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+.region-recenter img { width: 92%; height: 92%; object-fit: contain; filter: brightness(1.35) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
+.region-recenter:hover { background: radial-gradient(circle at 35% 30%, #5a5c50, #34362c); }
+.region-recenter:active { transform: scale(0.93); }
+.region-camp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.region-camp img { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
+/* town names read like SUBTITLES: white fill with a black outline all around (multi-direction
+   text-shadow — CSS has no subtitle primitive; -webkit-text-stroke thins glyphs, shadows don't). */
+.region-camp span,
+.region-target span {
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 13px;
+  color: #fff;
+  background: none;
+  padding: 0;
+  text-shadow:
+    -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000,
+    -1px 0 0 #000, 1px 0 0 #000, 0 -1px 0 #000, 0 1px 0 #000,
+    0 2px 4px rgba(0, 0, 0, 0.85);
+}
+/* raider camp = a clickable attack target on the territory map */
+.region-target {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.region-target img { width: 90px; height: 90px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)); }
+/* name styling shared with .region-camp span (subtitle outline, above); hover warms the fill */
+.region-target:hover span { color: #ffd9a8; }
+.region-target:active { transform: translate(-50%, -50%) scale(0.96); }
+/* a RAZED camp: dimmed rubble marker — the proof of the kill; not clickable */
+.region-ruin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0.75;
+}
+.region-ruin img { width: 80px; height: 80px; object-fit: contain; filter: grayscale(0.5) brightness(0.85) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
+.region-ruin span {
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #d8b2a0;
+  text-shadow:
+    -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000,
+    0 2px 4px rgba(0, 0, 0, 0.85);
+}
+/* the target infobox (canonical): the shared steel frame (Window) beside the clicked base —
+   title, terrain, difficulty, the big orange ATTACK!, and View Base (post-tutorial, once a base
+   viewer is wired). Positioned by Window's `anchor` inside the panning surface. */
+.region-info {
+  position: absolute;
+  transform: translate(-50%, -100%); /* opens ABOVE the clicked town, centred on it */
+  width: 190px;
+  --wn-body: rgba(24, 26, 20, 0.96);
+  padding: 6px 10px 10px;
+  z-index: 5;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+}
+.region-info .wn-window-title { text-align: center; font-size: 13px; }
+.region-info-terrain { font-size: 11px; font-weight: 400; color: #cdbd8e; text-align: center; margin-bottom: 3px; }
+.region-info-diff { font-size: 11px; color: #b9b2a0; text-align: center; margin-bottom: 8px; }
+.region-info-diff b { color: #7fb35a; letter-spacing: 0.06em; }
+/* ATTACK! / View Base are standard wn-buttons (warning / secondary skins) — position only here */
+.region-attack { display: flex; margin: 0 auto; }
+.region-view { display: flex; margin: 6px auto 0; }
+/* short italic usage hint, following the left-aligned "Region Map" title in the header row */
+.region-hint {
+  position: absolute;
+  top: 17px; /* baseline-aligned with the 15px title under the 14px header padding */
+  left: 112px; /* just past the title text */
+  font-size: 11px;
+  font-style: italic;
+  color: #9a9c8e;
+}
+/* --- battle / raid screen (Combat tab): full-screen iso scene --- */
+.battle-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #14130f;
+  display: flex;
+  flex-direction: column;
+}
+.battle-top {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  color: #f0d68a;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid #3a3d35;
+}
+.battle-title { position: absolute; left: 16px; }
+.battle-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: #ffd86b;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.battle-rep {
+  position: absolute;
+  right: 44px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: #ff7a6b;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.battle-rep.pos { color: #7fd4ff; }
+.battle-link {
+  background: none;
+  border: none;
+  color: #ffd86b;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+.deploy-card {
+  position: fixed;
+  left: 14px;
+  top: 96px;
+  z-index: 8;
+  width: 150px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, rgba(28, 27, 22, 0.95), rgba(18, 17, 14, 0.95));
+  border: 1px solid #4a473c;
+  border-radius: 8px;
+  color: #d8d6c8;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  user-select: none;
+}
+.deploy-head { display: flex; align-items: baseline; justify-content: space-between; }
+.deploy-name { font-weight: 400; letter-spacing: 0.08em; font-size: 13px; color: #f0d68a; }
+.deploy-count { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 400; color: #fff; }
+.deploy-staged { font-size: 11px; color: #9fd0ff; min-height: 14px; margin: 4px 0 8px; }
+.deploy-btns { display: flex; gap: 5px; }
+.deploy-btns button {
+  flex: 1;
+  background: #2c2e25;
+  color: #d8d6c8;
+  border: 1px solid #50533f;
+  border-radius: 5px;
+  padding: 5px 0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.deploy-btns button:hover:not(:disabled) { background: #3a3d2f; }
+.deploy-btns button:disabled { opacity: 0.4; cursor: default; }
+.deploy-btns .deploy-max { flex: 1.6; color: #ffd86b; border-color: #7a6a2e; font-weight: 400; }
+/* SQUAD BAR (combat.md §7): six always-visible slots along the bottom of a live raid.
+   Deploy order = slot order; selected = gold; squads hold until ordered. */
+.squad-slots {
+  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 8px; z-index: 12;
+  padding: 6px 8px; background: rgba(10, 10, 8, 0.72);
+  border: 1px solid #3a3d35; border-radius: 8px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+.squad-slot {
+  width: 52px; padding: 5px 0 4px; text-align: center; cursor: pointer;
+  color: #c9cabc; background: rgba(0, 0, 0, 0.5); border: 1px solid #44483c; border-radius: 5px;
+  display: flex; flex-direction: column; line-height: 1.15;
+}
+.squad-slot b { font-size: 14px; font-weight: 400; }
+.squad-slot em { font-style: normal; font-size: 10px; color: #9a9c8e; }
+.squad-slot.sel { color: #ffd86b; border-color: #b08a2e; background: rgba(70, 55, 14, 0.6); }
+.squad-slot.sel em { color: #d8b24a; }
+.squad-slot.dead { opacity: 0.35; cursor: default; }
+.squad-slot.empty { opacity: 0.3; cursor: default; }
+.battle-canvas { flex: 1; position: relative; overflow: hidden; }
+.battle-canvas canvas { display: block; }
+
+/* ── generic confirm dialog (RECYCLE "Are you sure?") — same dress as WarnDialog ── */
+.confirm-dialog {
+  width: 340px;
+  --wn-body: rgba(31, 31, 31, 0.94);
+  padding: 16px 20px 18px;
+  color: #c9cabc;
+  text-align: center;
+}
+.confirm-dialog .confirm-msg { margin: 6px 0 16px; font-size: 14px; line-height: 1.5; color: #d6d0c4; }
+.confirm-dialog .confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+/* ── post-raid battle-details panel ─────────────────────────────────────── */
+.battle-results-overlay {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+.battle-results {
+  /* rides the shared steel 9-slice (.wn-window); --wn-body carries the dark panel fill so the frame
+     draws the border + chamfered corners. No own border/radius; the banner sits inside the frame. */
+  --wn-body: linear-gradient(180deg, rgba(30, 29, 23, 0.98), rgba(18, 17, 13, 0.98));
+  width: 420px; max-width: 92vw;
+  padding: 0; /* banner + body carry their own spacing, inset by the 10px frame */
+  filter: drop-shadow(0 10px 40px rgba(0, 0, 0, 0.7)); /* depth over the battlefield (frame-aware) */
+  color: #d8d6c8; text-align: center; user-select: none;
+}
+/* Cinematic outcome banner: full-bleed key art (owner) with the verdict overlaid on a bottom scrim. */
+.br-banner { position: relative; height: 158px; }
+.br-banner img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.br-banner::after { /* legibility scrim under the title + seam into the body */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 11, 8, 0) 45%, rgba(14, 13, 9, 0.85) 100%);
+}
+.br-banner.win::after { box-shadow: inset 0 0 0 1px rgba(255, 210, 77, 0.22); }
+.br-body { padding: 14px 22px 18px; }
+.br-title {
+  position: absolute; left: 0; right: 0; bottom: 8px; z-index: 1;
+  font-size: 30px; font-weight: 400; letter-spacing: 0.06em;
+  color: #d8d1b6; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.8);
+}
+.br-title.win { color: #ffd24d; }
+.br-sub { font-size: 13px; color: #b6b4a4; margin: 6px 0 16px; line-height: 1.35; }
+.br-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px 18px;
+  text-align: left; font-size: 13px; margin-bottom: 14px;
+}
+.br-stats > div { display: flex; justify-content: space-between; border-bottom: 1px solid #36352c; padding-bottom: 4px; }
+.br-stats span { color: #9a9c8e; }
+.br-stats b { color: #f0ecdc; font-variant-numeric: tabular-nums; }
+.br-stats b.pos { color: #7fd4ff; }
+.br-stats b.neg { color: #ff7a5e; }
+.br-res-title { font-size: 12px; letter-spacing: 0.08em; color: #9a9c8e; text-transform: uppercase; margin-bottom: 6px; }
+.br-res { display: flex; justify-content: center; gap: 16px; margin-bottom: 16px; }
+.br-res-item { display: flex; align-items: center; gap: 5px; }
+.br-res-item img { width: 26px; height: 26px; image-rendering: auto; }
+.br-res-item span { font-size: 16px; font-weight: 400; color: #f0ecdc; font-variant-numeric: tabular-nums; }
+.br-home { margin: 0 auto; }
+/* the raid PARTS PICK (the canonical "Parts Discovered" strip): one card per part type, with
+   ▲▼ steppers — each survivor carries ONE part home; the pick is capped at the survivor count. */
+.br-parts { flex-wrap: wrap; }
+.br-parts-none { text-align: center; font-size: 12px; color: #b9b2a0; margin-bottom: 10px; }
+.br-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f5f2ea;
+  border: 1px solid #55503f;
+  border-radius: 6px;
+  padding: 5px 7px;
+  opacity: 0.6;
+}
+.br-part.picked { opacity: 1; box-shadow: 0 0 0 2px rgba(216, 178, 74, 0.55); }
+.br-part img { width: 30px; height: 30px; object-fit: contain; }
+.br-part-glyph { font-size: 22px; }
+.br-part-count { font-size: 13px; font-weight: 400; color: #2b2921; font-variant-numeric: tabular-nums; }
+.br-part-btns { display: inline-flex; flex-direction: column; gap: 2px; }
+.br-part-btns button {
+  width: 20px;
+  height: 15px;
+  line-height: 1;
+  font-size: 9px;
+  padding: 0;
+  border: 1px solid #55503f;
+  border-radius: 3px;
+  background: #e2ddcf;
+  color: #2b2921;
+  cursor: pointer;
+}
+.br-part-btns button:disabled { opacity: 0.35; cursor: default; }
+.store-tabs { display: flex; flex-wrap: wrap; gap: 4px; } /* sits in .store-head (left of CANCEL) */
+.store-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #2a2c24;
+  color: #c9cabc;
+  border: 1px solid #44483c;
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.store-tabs button.active { background: #5e5128; color: #f0d68a; border-color: #d8b24a; }
+.store-tab-icon { width: 16px; height: 16px; object-fit: contain; }
+/* resources moved to the bottom of the menu */
+.store-foot { padding: 9px 14px; border-top: 1px solid #3a3d35; background: rgba(0, 0, 0, 0.25); }
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 10px;
+  padding: 14px;
+  overflow-y: auto;
+}
+.store-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f5f2ea; /* warm-white card — the WHOLE card incl. under the build button (owner) */
+  border: 1px solid #55503f;
+  border-radius: 6px;
+  padding: 8px;
+  text-align: center;
+}
+.store-card.locked { opacity: 0.5; }
+.store-card.gated { opacity: 0.7; }
+.store-thumb { width: 72px; height: 72px; object-fit: contain; object-position: 50% 100%; padding: 4px; box-sizing: border-box; } /* bottom-anchored: sources have different aspect ratios, so buildings share a GROUND BASELINE instead of floating at centred heights */
+.store-lock { font-size: 36px; height: 64px; display: flex; align-items: center; justify-content: center; }
+.store-name { font-size: 13px; font-weight: 400; color: #2b2921; margin-top: 4px; }
+.store-count { font-size: 11px; color: #6e6a5c; }
+.store-cost { display: flex; gap: 8px; justify-content: center; margin: 4px 0 6px; font-size: 12px; font-weight: 400; color: #4a6a2a; }
+.store-cost span { display: inline-flex; align-items: center; gap: 2px; }
+.store-cost span.short { color: #b8402f; }
+.store-cost img { width: 14px; height: 14px; }
+.store-build { margin-top: auto; }
+.toolbar .tb-build { background: #5e5128; color: #f0d68a; border-color: #d8b24a; font-weight: 400; }
+
+/* --- Tutorial guide arrow (GuideArrow.tsx): a blue chevron that bobs above its target. The base
+   transform anchors the arrow's bottom tip at (left, top) = the target's top-centre; the keyframe
+   carries that same base so the bob is pure vertical travel. --- */
+.guide-arrow {
+  position: fixed;
+  z-index: 60; /* above the store overlay (z 50) and the command panel (z 30) */
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+  animation: guide-bob 0.62s ease-in-out infinite alternate;
+}
+.guide-arrow svg path { fill: #56a8ea; stroke: #0b2740; stroke-width: 2; stroke-linejoin: round; }
+@keyframes guide-bob {
+  from { transform: translate(-50%, -100%) translateY(-3px); }
+  to   { transform: translate(-50%, -100%) translateY(-14px); }
+}
+
+/* --- Bottom-left command panel (docked; frame art as background, overlays on top) --- */
+.cmd-panel { position: fixed; left: 12px; bottom: 10px; width: 540px; aspect-ratio: 1672 / 463; z-index: 30; user-select: none; }
+.cmd-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cmd-tab { position: absolute; background: transparent; border: 0; border-radius: 7px; cursor: pointer; padding: 0; transition: background .1s; }
+.cmd-tab:hover { background: rgba(255,210,120,.10); }
+.cmd-tab.active { background: rgba(255,196,86,.12); box-shadow: inset 0 0 0 2px rgba(255,196,86,.85), 0 0 9px rgba(255,196,86,.45); }
+.cmd-slot { position: absolute; }
+.cmd-need-battery, .cmd-invite { width: 100%; height: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; }
+.cmd-need-battery img, .cmd-invite img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.cmd-need-battery:hover img { filter: brightness(1.12); }
+.cmd-invite img { opacity: .85; }
+.cmd-invite:hover img { opacity: 1; }
+.cmd-invite-label { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 400; letter-spacing: .5px; color: #f0d68a; text-shadow: 0 1px 2px #000; }
+
+/* --- Small screens: the desktop dialog group is ~700px wide and the panel is 540px, so both
+   overflow a phone. Shrink them to fit so the bubble + NPC + panel are fully visible. --- */
+@media (max-width: 720px) {
+  .cmd-panel { width: 96vw; left: 2vw; bottom: 6px; }
+  /* narrow screens: drop the side-by-side flow and let the bubble sit OVER the NPC's left
+     (it's z-2, in front of her) so text gets real width instead of a one-word column */
+  .questdialog { left: 0; right: auto; width: 100%; display: block; }
+  .questdialog .qd-portrait { position: absolute; right: 6px; bottom: -55px; margin-bottom: 0; }
+  .questdialog .qd-bubble { position: absolute; left: 4px; bottom: 116px; margin-bottom: 0; width: auto; max-width: 66vw; padding: 8px 12px 10px; }
+  .questdialog .qd-text { font-size: 13px; line-height: 1.45; }
+}
+
+/* --- FX Lab (?fx) — the isolated particle-FX firing range (docs/DESIGN/particle-fx.md §4) --- */
+.fxlab { position: fixed; inset: 0; background: #191713; }
+.fxlab-canvas { position: absolute; inset: 0; }
+.fxlab-canvas canvas { display: block; }
+.fxlab-bar {
+  position: absolute; top: 12px; left: 12px; right: 12px; z-index: 5;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  pointer-events: none; /* clicks fall through to the range; only the buttons catch them */
+}
+.fxlab-bar > * { pointer-events: auto; }
+.fxlab-title { font-weight: 400; letter-spacing: 2px; color: #f0d68a; text-shadow: 0 1px 2px #000; margin-right: 6px; }
+.fxlab-bar button {
+  background: linear-gradient(#4a443b, #322e27); color: #e8e0cc; border: 1px solid #6b6154;
+  border-radius: 6px; padding: 6px 12px; font-weight: 400; cursor: pointer;
+}
+.fxlab-bar button:hover { filter: brightness(1.15); }
+.fxlab-bar button.fxlab-on { border-color: #ffc456; color: #ffc456; box-shadow: 0 0 8px rgba(255, 196, 86, 0.4); }
+.fxlab-stats { margin-left: auto; color: #9c9077; font-size: 12px; text-shadow: 0 1px 2px #000; }
+
+/* --- battle reputation bar (owner art; RepBar.tsx). INTEGER-PX GEOMETRY (owner, 2026-07-04):
+   the bar is a fixed 548×52 canvas, every box on whole pixels — converted from the owner's tuned
+   percentages/offsets. Mobile scales the finished bar as ONE unit (transform), so proportions
+   hold and no sub-pixel layout exists anywhere. --- */
+.rep-bar {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 548px;
+  height: 52px;
+  background: center / 100% 100% no-repeat;
+  z-index: 21; /* over the field, under dialogs */
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .rep-bar { transform: translateX(-50%) scale(0.58); transform-origin: top center; }
+}
+.rep-trough { position: absolute; left: 47px; right: 47px; top: 16px; bottom: 15px; } /* 454×21 */
+.rep-lane { position: absolute; top: 0; bottom: 0; }
+.rep-lane--l { left: 2px; width: 200px; }   /* owner-fitted: 41.8% + 7px of the 454px trough */
+.rep-lane--r { left: 251px; width: 200px; } /* owner-fitted: 57.6% − 9px start, 42.4% + 7px wide */
+.rep-fill {
+  position: absolute; left: 0; top: 3px; bottom: 6px; /* the owner-tuned integers, restored */
+  border-radius: 3px; opacity: 0.92;
+  transition: width 0.35s ease;
+}
+.rep-fill--right { left: auto; right: 0; }
+.rep-fill--red { background: linear-gradient(#d0603a, #9c2f1f); }
+.rep-fill--blue { background: linear-gradient(#4ab0e0, #2a70a8); }
+.rep-badge {
+  position: absolute; left: 226px; top: 8px; transform: translate(-50%, -50%);
+  font-size: 11px; font-weight: 400; color: #fff; font-variant-numeric: tabular-nums;
+  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 4px rgba(0,0,0,.8);
+  white-space: nowrap;
+}
+.rep-end {
+  position: absolute; top: 25px; transform: translate(-50%, -50%);
+  font-size: 10px; font-weight: 400; color: #e8dfc8; font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+}
+.rep-min { left: 28px; }
+.rep-max { left: 519px; }
+
+/* --- CHAPTER COMPLETE (ChapterComplete.tsx) --- */
+.chapter-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.65);
+}
+.chapter-panel {
+  /* rides the shared steel 9-slice (.wn-window); --wn-body carries the panel fill. Banner art
+     bleeds to the frame (padding 0); the text lives in .chapter-body which carries the spacing. */
+  --wn-body: linear-gradient(#2b2c28, #1d1e1a);
+  width: min(640px, 92vw);
+  padding: 0;
+  text-align: center;
+  filter: drop-shadow(0 12px 40px rgba(0, 0, 0, 0.7));
+}
+.chapter-art {
+  position: relative;
+  height: 240px; overflow: hidden;
+  background: linear-gradient(#171814, #23241f); /* the plate until chapter art lands */
+  display: flex; align-items: center; justify-content: center;
+}
+.chapter-art img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.chapter-art::after { /* legibility scrim under the overlaid title, seaming into the body */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 11, 8, 0) 45%, rgba(14, 13, 9, 0.85) 100%);
+}
+.chapter-body { padding: 12px 16px 18px; }
+/* the verdict/heading STANDS like the battle status "REPELLED": large, overlaid on the art's
+   bottom over the scrim (not a small inline plate). */
+.chapter-banner {
+  position: absolute; left: 0; right: 0; bottom: 10px; z-index: 1;
+  font-size: 30px; letter-spacing: 0.06em; color: #f0e6c8;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.8);
+}
+.chapter-sub { font-size: 13px; color: #cfc9b8; margin-bottom: 12px; }
+.chapter-reward-label { font-size: 12px; letter-spacing: 0.14em; color: #d8734a; margin-bottom: 6px; }
+.chapter-rewards { display: flex; gap: 22px; justify-content: center; margin-bottom: 16px; }
+.chapter-reward { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: #f0ecdc; font-variant-numeric: tabular-nums; }
+.chapter-reward img { width: 24px; height: 24px; }
+.chapter-continue { margin: 0 auto; display: flex; }
+
+
+/* --- account: clickable portrait + auth/profile windows (ADR-0004) --- */
+.hud-portrait { border: none; padding: 0; cursor: pointer; pointer-events: auto; transition: box-shadow 0.12s ease; }
+.hud-portrait:hover { box-shadow: 0 0 0 2px rgba(216, 178, 74, 0.6); }
+
+.auth-window, .profile-window {
+  position: relative;
+  width: 320px; max-width: 92vw;
+  --wn-body: linear-gradient(180deg, rgba(30, 29, 23, 0.98), rgba(18, 17, 13, 0.98));
+  padding: 16px 20px 18px;
+  color: #d8d6c8; text-align: center;
+}
+.auth-field { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-bottom: 10px; font-size: 12px; color: #b6b4a4; text-align: left; }
+.auth-field input, .profile-pw input {
+  width: 100%; box-sizing: border-box;
+  background: #14130f; border: 1px solid #4a473c; border-radius: 5px;
+  color: #f0ecdc; font: inherit; font-size: 14px; padding: 7px 9px;
+}
+.auth-field input:focus, .profile-pw input:focus { outline: none; border-color: #7a6a2e; }
+.auth-submit, .profile-authbtn { display: flex; width: fit-content; margin-top: 14px; } /* left-aligned, natural width — like the bubble OK */
+.auth-err, .profile-msg.err { color: #ff7a66; font-size: 12px; margin: 2px 0 8px; }
+.profile-msg.ok { color: #bfe6a8; font-size: 12px; margin: 2px 0 8px; }
+.auth-toggle { margin-top: 12px; font-size: 12px; color: #9a9c8e; }
+.auth-toggle button, .profile-link { background: none; border: none; color: #f0d68a; cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
+.auth-close { position: absolute; top: 6px; right: 8px; background: none; border: none; color: #b6b4a4; cursor: pointer; font-size: 15px; line-height: 1; padding: 4px; }
+.auth-close:hover { color: #ff7a66; }
+.profile-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid #36352c; font-size: 13px; }
+.profile-row span { color: #9a9c8e; }
+.profile-row b { color: #f0ecdc; font-weight: 400; word-break: break-all; }
+.profile-note { font-size: 12px; color: #b6b4a4; line-height: 1.4; margin: 10px 0 12px; }
+.profile-pw { display: flex; flex-direction: column; gap: 7px; margin: 8px 0; }
+.profile-pw-btns { display: flex; gap: 8px; }
+.profile-pw-btns .wn-button, .profile-pw-btns button[type="button"] { flex: 1; }
+.profile-pw-btns button[type="button"] { background: #2c2e25; color: #d8d6c8; border: 1px solid #50533f; border-radius: 5px; font: inherit; cursor: pointer; }
+.profile-pw .auth-field { margin-bottom: 0; }
+.profile-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
